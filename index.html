@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Araç Sahibi İletişim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial;
+  background:#f4f6f8;
+  text-align:center;
+  padding:20px;
+}
+.card {
+  background:white;
+  max-width:420px;
+  margin:auto;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  font-size:16px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+.call { background:#007bff;color:white; }
+.toggle { background:#6f42c1;color:white; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>🚗 Araç Sahibi</h2>
+
+  <div id="phoneArea" class="hidden">
+    <p><strong>📞 Telefon:</strong> <span id="phone"></span></p>
+    <button class="call" onclick="callOwner()">Araç Sahibini Ara</button>
+  </div>
+
+  <p id="closedMsg">❌ Telefon numarası şu an gizlidir.</p>
+
+  <hr>
+  <button class="toggle" onclick="ownerPanel()">Araç Sahibi Paneli</button>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAT7Us6gCOSvN6zmR2RX4j9dhiO2ZkcnoY",
+  authDomain: "arac-nfc.firebaseapp.com",
+  projectId: "arac-nfc",
+  storageBucket: "arac-nfc.firebasestorage.app",
+  messagingSenderId: "6455527171",
+  appId: "1:6455527171:web:1ecf63213ce29a2e558b36",
+  measurementId: "G-NVRLCQ36WQ"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+const firebaseConfig = {
+  apiKey: "API_KEY",
+  authDomain: "PROJECT_ID.firebaseapp.com",
+  projectId: "PROJECT_ID",
+  storageBucket: "PROJECT_ID.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const ref = doc(db, "settings", "owner");
+
+const phoneEl = document.getElementById("phone");
+const phoneArea = document.getElementById("phoneArea");
+const closedMsg = document.getElementById("closedMsg");
+
+async function loadData() {
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return;
+  const data = snap.data();
+
+  phoneEl.innerText = data.phone;
+
+  if (data.visible) {
+    phoneArea.classList.remove("hidden");
+    closedMsg.style.display = "none";
+  } else {
+    phoneArea.classList.add("hidden");
+    closedMsg.style.display = "block";
+  }
+}
+
+window.ownerPanel = async function () {
+  const pin = prompt("Araç sahibi şifresi:");
+  if (pin !== "1234") {
+    alert("❌ Hatalı şifre");
+    return;
+  }
+  const snap = await getDoc(ref);
+  const current = snap.data().visible;
+  await updateDoc(ref, { visible: !current });
+  alert(!current ? "📞 Numara AÇILDI" : "🔒 Numara GİZLENDİ");
+  loadData();
+}
+
+window.callOwner = function () {
+  window.location.href = "tel:" + phoneEl.innerText;
+}
+
+loadData();
+</script>
+
+</body>
+</html>
